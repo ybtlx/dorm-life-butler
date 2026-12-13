@@ -16,8 +16,8 @@
   header h1{font-size:30px;letter-spacing:1px;display:flex;align-items:center;gap:12px}
   header p{margin-top:8px;opacity:.92;font-size:14px}
   .badge{display:inline-block;background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.35);border-radius:999px;padding:3px 12px;font-size:12px;margin-left:8px;vertical-align:middle}
-  nav{max-width:1100px;margin:-42px auto 0;padding:0 20px;display:flex;gap:10px;flex-wrap:wrap}
-  nav button{border:none;background:var(--card);color:var(--sub);font-size:15px;padding:13px 22px;border-radius:14px;cursor:pointer;box-shadow:var(--shadow);transition:.2s}
+  nav{max-width:1100px;margin:-42px auto 0;padding:0 20px;display:flex;gap:10px;flex-wrap:wrap;position:relative;z-index:3;transform:translateZ(0);backface-visibility:hidden;will-change:transform}
+  nav button{border:none;background:var(--card);color:var(--sub);font-size:15px;padding:13px 22px;border-radius:14px;cursor:pointer;box-shadow:var(--shadow);transition:.2s;position:relative;z-index:1}
   nav button:hover{transform:translateY(-2px)}
   nav button.active{background:linear-gradient(120deg,var(--brand),var(--brand2));color:#fff}
   nav a.navlink{background:linear-gradient(120deg,#ff9e3d,#f5607a);color:#fff;text-decoration:none;font-size:15px;padding:13px 22px;border-radius:14px;box-shadow:var(--shadow);transition:.2s;display:inline-block}
@@ -90,8 +90,8 @@
 </style>
 </head>
 <body>
-<header>
-  <h1>🏠 寝室生活管家 <span class="badge">DormMate v1.0</span></h1>
+<header style="isolation:isolate;transform:translateZ(0)">
+  <h1>🏠 寝室生活管家 <span class="badge">DormMate v1.1</span></h1>
   <p>江西科技师范大学 · 人工智能概论 · 校园生活服务类作品 | 让 AI 住进日常,让宿舍更有温度</p>
 </header>
 
