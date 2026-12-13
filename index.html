@@ -83,6 +83,10 @@
   .top{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:18px}
   .idx{font-size:44px;font-weight:800;background:linear-gradient(120deg,var(--brand),var(--brand2));-webkit-background-clip:text;background-clip:text;color:transparent}
   footer{text-align:center;color:#9aa4b8;font-size:12px;padding:20px;line-height:2}
+  .api{margin-top:18px;border:1.5px dashed #c7d2fe;border-radius:12px;padding:4px 14px 14px;background:#fbfcff}
+  .api summary{cursor:pointer;font-size:13.5px;font-weight:700;color:var(--brand);padding:8px 0;user-select:none}
+  .spin{display:inline-block;width:14px;height:14px;border:2px solid #fff;border-top-color:transparent;border-radius:50%;animation:sp .8s linear infinite;vertical-align:-2px;margin-right:6px}
+  @keyframes sp{to{transform:rotate(360deg)}}
   .toast{position:fixed;left:50%;bottom:30px;transform:translateX(-50%);background:#101623;color:#fff;padding:11px 20px;border-radius:12px;font-size:14px;opacity:0;pointer-events:none;transition:.3s;z-index:9}
   .toast.show{opacity:1}
   .flex2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
@@ -119,9 +123,12 @@
 麦可</textarea>
       <label>作息类型</label>
       <div class="chips" id="c_sleep">
-        <span class="chip on" data-v="early">早睡型</span>
-        <span class="chip" data-v="mixed">混合型</span>
-        <span class="chip" data-v="owl">夜猫型</span>
+        <span class="chip on" data-v="early">早睡早起</span>
+        <span class="chip" data-v="normal">规律作息</span>
+        <span class="chip" data-v="mixed">混合共存</span>
+        <span class="chip" data-v="owl">夜猫(1点前睡)</span>
+        <span class="chip" data-v="deepowl">极限夜猫(2点后)</span>
+        <span class="chip" data-v="irregular">不规律/轮班</span>
       </div>
       <label>卫生标准</label>
       <div class="chips" id="c_clean">
@@ -132,6 +139,7 @@
       <label>最在意的矛盾点(可多选)</label>
       <div class="chips" id="c_focus">
         <span class="chip on" data-v="noise">键盘/语音噪音</span>
+        <span class="chip" data-v="voice">开黑语音音量</span>
         <span class="chip" data-v="light">关灯后手机光</span>
         <span class="chip" data-v="guest">带访客频次</span>
         <span class="chip" data-v="fee">电费空调费</span>
@@ -141,6 +149,27 @@
         <button class="btn" onclick="genContract()">✨ 一键生成公约</button>
         <button class="btn ghost" onclick="copyText('c_out')">📋 复制全文</button>
       </div>
+      <details class="api" id="apiPanel">
+        <summary>🔌 接入AI模型(可选 · Key 仅存本机浏览器)</summary>
+        <label>服务商</label>
+        <select id="a_provider" onchange="provChange()">
+          <option value="deepseek">DeepSeek</option>
+          <option value="silicon">硅基流动 SiliconFlow</option>
+          <option value="moonshot">月之暗面 Kimi</option>
+          <option value="zhipu">智谱 GLM</option>
+          <option value="openai">OpenAI</option>
+          <option value="custom">自定义(OpenAI兼容)</option>
+        </select>
+        <label>API 端点</label><input type="text" id="a_base" placeholder="https://api.deepseek.com">
+        <label>模型名称</label><input type="text" id="a_model" placeholder="deepseek-chat">
+        <label>API Key</label><input type="password" id="a_key" placeholder="sk-...(仅保存在本机 localStorage,不上传任何第三方)">
+        <div class="btnrow">
+          <button class="btn small" onclick="saveApi()">💾 保存配置</button>
+          <button class="btn ghost small" onclick="testApi()">📡 测试并启用</button>
+          <button class="btn ghost small" onclick="clrApi()">🗑 清除</button>
+        </div>
+        <p class="tip" id="a_status">当前使用内置本地规则引擎;接入并通过测试后,「一键生成公约」将由真实大模型撰写。</p>
+      </details>
     </div>
     <div class="card">
       <h2>② 生成结果</h2>
@@ -295,16 +324,70 @@ const save=()=>localStorage.setItem('dormmate_v1',JSON.stringify(S));
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');};
 
 /* ============ 公约生成 ============ */
-function genContract(){
+const SLEEP_TXT={
+ early:'23:30 为全员熄灯锚点;此后使用小夜灯+耳机,键盘操作进入"轻手模式"。',
+ normal:'固定 23:00 大灯减档、23:30 熄灯;周末可全寝投票延长至 24:00,当晚"守夜员"轮值提醒,保证条款不是纸上公约。',
+ mixed:'采用"分区作息":床帘+耳塞为个人标配,23:30 公共大灯熄,台灯不限,互不干涉越界。',
+ owl:'23:30 后进入"静音结界":通话移步走廊,外放为一级违纪(罚可乐×2)。',
+ deepowl:'01:00 后执行"隐身模式":不开大灯、不碰键盘、语音移步公共区;夜猫同学承诺每天 20:00 前完成洗澡/吹风机等"动静家务"。',
+ irregular:'不统一熄灯时间:想睡者在自己的床位门牌贴"睡眠中"标记,标记期间全员执行最低噪音标准(含闹钟与电话)。'
+};
+let API_ON=false;
+const PROV={deepseek:{base:'https://api.deepseek.com',model:'deepseek-chat'},silicon:{base:'https://api.siliconflow.cn/v1',model:'deepseek-ai/DeepSeek-V3'},moonshot:{base:'https://api.moonshot.cn/v1',model:'moonshot-v1-8k'},zhipu:{base:'https://open.bigmodel.cn/api/paas/v4',model:'glm-4-flash'},openai:{base:'https://api.openai.com/v1',model:'gpt-4o-mini'},custom:{base:'',model:''}};
+function provChange(){const p=PROV[$('a_provider').value];if(p.base)$('a_base').value=p.base;if(p.model)$('a_model').value=p.model;}
+function saveApi(){if(!$('a_base').value.trim()){ $('a_status').textContent='⚠️ 端点不能为空'; return;} localStorage.setItem('dm_api',JSON.stringify({p:$('a_provider').value,base:$('a_base').value,model:$('a_model').value,key:$('a_key').value})); $('a_status').textContent='✅ 已保存到本机;点击「测试并启用」后生效'; }
+function clrApi(){localStorage.removeItem('dm_api');API_ON=false;$('a_key').value='';provChange();$('a_status').textContent='已清除,回到本地引擎模式';}
+async function testApi(){
+  if(!$('a_key').value.trim()){$('a_status').textContent='⚠️ 请先填写 API Key';return;}
+  $('a_status').innerHTML='<span class="spin" style="border-color:#4f6df5;border-top-color:transparent"></span>正在握手验证…';API_ON=false;
+  try{
+    await chatApi('请只回复一个字:好');
+    API_ON=true;$('a_status').textContent='✅ 连接成功,在线模型已启用——下次生成将由真实大模型撰写';
+  }catch(e){$('a_status').textContent='❌ 连接失败:'+(e.message||e).toString().slice(0,90)+'(生成将用本地引擎)';}
+}
+function loadApi(){try{const s=JSON.parse(localStorage.getItem('dm_api')||'null');if(s&&s.key){$('a_provider').value=s.p||'deepseek';provChange();if(s.base)$('a_base').value=s.base;if(s.model)$('a_model').value=s.model;$('a_key').value=s.key;$('a_status').textContent='检测到已保存的 Key,点「测试并启用」开启在线生成';}}catch(e){}}
+async function chatApi(userPrompt){
+  const base=$('a_base').value.trim().replace(/\/+$/,'');
+  const r=await fetch(base+'/chat/completions',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+$('a_key').value.trim()},body:JSON.stringify({model:$('a_model').value,temperature:0.8,messages:[{role:'system',content:'你是高校宿舍关系调解员,语言幽默、原则清晰。生成的每条规则必须可执行、可验证、可仲裁,禁止空话;输出 Markdown:五个二级标题章节(## 作息与安静/## 卫生与值日/## 噪音与共处/## 费用与公共物品(如涉)/## 弹性与仲裁),每节3-5条无序列表,结尾一句话寝室口号。总字数≤450。'},{role:'user',content:userPrompt}]})});
+  if(!r.ok)throw new Error('HTTP '+r.status+' '+((await r.text())||'').slice(0,100));
+  const j=await r.json();
+  return j.choices&&j.choices[0].message.content||'';
+}
+function buildApiMsg(profile){return [{role:'user',content:profile}];}
+function mdToHtml(md){
+  let h='';
+  md.split(/\r?\n/).forEach(line=>{
+    const t=line.trim(); if(!t)return;
+    if(/^#{1,3}\s/.test(t))h+='<h3 class="sec">'+esc(t.replace(/^#+\s*/,''))+'</h3>';
+    else if(/^[-*]\s/.test(t))h+='<div class="rli">'+esc(t.replace(/^[-*]\s+/,''))+'</div>';
+    else h+='<p style="font-size:14px;line-height:1.8;margin:6px 0">'+esc(t).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>')+'</p>';
+  });
+  return '<style>.rli{background:#f8faff;border-left:3px solid var(--brand);border-radius:8px;padding:9px 13px;font-size:14px;margin:0 0 8px;line-height:1.75}</style>'+h;
+}
+async function genContract(){
+  const key=$('a_key').value.trim();
+  if(key&&API_ON){
+    $('c_out').innerHTML='<div class="empty"><span class="spin" style="border-color:#4f6df5;border-top-color:transparent"></span>在线模型「'+esc($('a_model').value)+'」正在撰写公约…</div>';
+    const ms=$('c_members').value.split(/\n/).map(s=>s.trim()).filter(Boolean).join('、');
+    const profile='寝室:'+($('c_name').value||'我们的寝室')+';成员:'+ms+';作息:'+($('c_sleep .chip.on')?$('c_sleep .chip.on').textContent:'混合')+';卫生:'+($('c_clean .chip.on')?$('c_clean .chip.on').textContent:'适中')+';在意矛盾点:'+chipVal('c_focus').map(v=>({noise:'键盘语音噪音',voice:'开黑语音音量',light:'关灯后手机光',guest:'访客频次',fee:'电费空调分摊',food:'外卖气味冰箱分区'})[v]||v).join('、');
+    try{
+      const md=await chatApi2(profile);
+      $('c_out').innerHTML='<h3 class="sec" style="font-size:17px;color:var(--ink)">《'+esc($('c_name').value||'寝室')+'公约》<span class="tag" style="background:#e8f6ef;color:#16a34a">由 '+esc($('a_model').value)+' 在线生成</span></h3>'+mdToHtml(md)+
+        '<div class="promptbox"><b>[在线调用]</b> '+esc($('a_base').value)+'/chat/completions · model='+esc($('a_model').value)+'\n<b>[提示词]</b> 系统角色=宿舍调解员(五段式)| 用户画像='+esc(profile)+'</div>';
+      toast('公约已生成 · 在线模型 ✨');return;
+    }catch(e){ toast('在线模型失败,已回退本地引擎'); $('a_status').textContent='❌ '+(e.message||e).toString().slice(0,100)+' — 本次使用本地引擎'; }
+  } else if(key&&!API_ON){ toast('已填 Key,请先在面板「测试并启用」'); }
+  localGen();
+}
+async function chatApi2(profile){return chatApi(profile);}
+function localGen(){
   const name=$('c_name').value||'我们的寝室';
   const ms=$('c_members').value.split(/\n/).map(s=>s.trim()).filter(Boolean);
   const sleep=chipVal('c_sleep')[0]||'mixed', clean=chipVal('c_clean')[0]||'mid';
   const focus=chipVal('c_focus'); who=ms.join('、')||'全体室友';
   const R={};
   R['🌙 作息与安静']=[
-    sleep==='early'?'23:30 为全员熄灯锚点;此后使用小夜灯+耳机,键盘操作进入"轻手模式"。':
-    sleep==='owl'?'23:30 后进入"静音结界":通话移步走廊,外放为一级违纪(罚可乐×2)。':
-    '采用"分区作息":床帘+耳塞为个人标配,23:30 公共大灯熄,台灯不限。',
+    SLEEP_TXT[sleep]||SLEEP_TXT.mixed,
     '午眠 12:40–14:10 为黄金安静期,任何人不得发起外放、直播、视频会议。',
     '闹钟规则:3 分钟内必须亲手关掉,连续 2 次"闹钟赖床打扰全寝"记入值日积分-1。'
   ];
@@ -319,6 +402,7 @@ function genContract(){
     focus.includes('noise')?'22:30 后语音开黑自动切换"压低嗓门档";被投诉 2 次/周,次日请奶茶。':'键盘鼠标音为可协商项,夜间优先使用静音外设。',
     focus.includes('guest')?'带访客提前在群内"打招呼",晚于 22:00 的访客默认不留座;异性访客遵循学校规定,尊重每位室友的舒适边界。':'公共空间访客自由,但深夜留宿需全员点头。'
   ];
+  focus.includes('voice') && R['🔇 噪音与共处'].unshift('23:00 后开黑进入"安静局":报点每句≤5字,激情时刻移步走廊,麦克风测试限 21:00 前;被举报两次,次日承包全寝取快递。');
   focus.includes('fee') && (R['💰 费用与公共物品']=[
     '空调电费 AA,采用"温度公约":夏季公共设定 26℃,想更凉者自购小风扇。',
     '公共物品(垃圾袋/洁厕灵/纸巾)设公积金池,每月人均预缴 15 元,账目记在值日表背面,学期末多退少补。'
@@ -466,6 +550,7 @@ function addMember(){
 }
 function resetAll(){if(confirm('确定清空所有打卡/投票/积分数据?')){localStorage.removeItem('dormmate_v1');location.reload();}}
 
+loadApi();
 renderVibe();
 </script>
 </body>
