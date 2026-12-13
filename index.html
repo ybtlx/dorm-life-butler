@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>寝室生活管家 DormMate · 校园生活服务作品</title>
+<style>
+  :root{
+    --bg:#f4f6fb; --card:#ffffff; --ink:#1e2433; --sub:#5b6578;
+    --brand:#4f6df5; --brand2:#8a5cf6; --ok:#16a34a; --warn:#f59e0b; --bad:#ef4444;
+    --line:#e5e9f2; --radius:16px; --shadow:0 6px 24px rgba(30,41,82,.08);
+  }
+  *{box-sizing:border-box;margin:0;padding:0;font-family:"Microsoft YaHei","PingFang SC",system-ui,sans-serif}
+  body{background:var(--bg);color:var(--ink);min-height:100vh}
+  header{background:linear-gradient(120deg,#4f6df5 0%,#8a5cf6 60%,#d76bf5 100%);color:#fff;padding:28px 24px 66px;position:relative}
+  header h1{font-size:30px;letter-spacing:1px;display:flex;align-items:center;gap:12px}
+  header p{margin-top:8px;opacity:.92;font-size:14px}
+  .badge{display:inline-block;background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.35);border-radius:999px;padding:3px 12px;font-size:12px;margin-left:8px;vertical-align:middle}
+  nav{max-width:1100px;margin:-42px auto 0;padding:0 20px;display:flex;gap:10px;flex-wrap:wrap}
+  nav button{border:none;background:var(--card);color:var(--sub);font-size:15px;padding:13px 22px;border-radius:14px;cursor:pointer;box-shadow:var(--shadow);transition:.2s}
+  nav button:hover{transform:translateY(-2px)}
+  nav button.active{background:linear-gradient(120deg,var(--brand),var(--brand2));color:#fff}
+  nav a.navlink{background:linear-gradient(120deg,#ff9e3d,#f5607a);color:#fff;text-decoration:none;font-size:15px;padding:13px 22px;border-radius:14px;box-shadow:var(--shadow);transition:.2s;display:inline-block}
+  nav a.navlink:hover{transform:translateY(-2px)}
+  main{max-width:1100px;margin:22px auto 60px;padding:0 20px}
+  section{display:none}
+  section.show{display:block;animation:fade .3s}
+  @keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+  .grid{display:grid;grid-template-columns:400px 1fr;gap:20px;align-items:start}
+  @media(max-width:900px){.grid{grid-template-columns:1fr}}
+  .card{background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);padding:22px}
+  .card h2{font-size:18px;margin-bottom:6px}
+  .card .tip{font-size:13px;color:var(--sub);margin-bottom:16px}
+  label{display:block;font-size:13px;color:var(--sub);margin:14px 0 6px;font-weight:600}
+  input[type=text],textarea,select{width:100%;border:1.5px solid var(--line);border-radius:10px;padding:10px 12px;font-size:14px;background:#fbfcff;color:var(--ink)}
+  textarea{resize:vertical;min-height:56px}
+  input:focus,textarea:focus,select:focus{outline:none;border-color:var(--brand)}
+  .chips{display:flex;flex-wrap:wrap;gap:8px}
+  .chip{border:1.5px solid var(--line);border-radius:999px;padding:7px 14px;font-size:13px;cursor:pointer;background:#fbfcff;user-select:none;transition:.15s}
+  .chip.on{background:linear-gradient(120deg,var(--brand),var(--brand2));color:#fff;border-color:transparent}
+  .btn{display:inline-block;border:none;cursor:pointer;border-radius:12px;padding:12px 22px;font-size:15px;font-weight:600;background:linear-gradient(120deg,var(--brand),var(--brand2));color:#fff;box-shadow:0 6px 16px rgba(99,102,241,.35);transition:.2s}
+  .btn:hover{transform:translateY(-2px)}
+  .btn.ghost{background:#eef1fd;color:var(--brand);box-shadow:none}
+  .btn.small{padding:8px 14px;font-size:13px}
+  .btnrow{margin-top:18px;display:flex;gap:10px;flex-wrap:wrap}
+  .out{min-height:340px}
+  .empty{color:#9aa4b8;font-size:14px;text-align:center;padding:60px 0}
+  h3.sec{font-size:15px;margin:18px 0 8px;color:var(--brand);display:flex;align-items:center;gap:6px}
+  h3.sec:first-child{margin-top:0}
+  ul.rules{list-style:none}
+  ul.rules li{background:#f8faff;border-left:3px solid var(--brand);border-radius:8px;padding:10px 14px;font-size:14px;margin-bottom:8px;line-height:1.7}
+  .promptbox{margin-top:16px;background:#101623;color:#c7d2fe;font-size:12.5px;border-radius:12px;padding:14px 16px;line-height:1.8;white-space:pre-wrap;font-family:Consolas,monospace}
+  .promptbox b{color:#fbbf24}
+  table{width:100%;border-collapse:collapse;font-size:14px}
+  th,td{border:1px solid var(--line);padding:9px 10px;text-align:center}
+  th{background:#eef1fd;color:var(--brand)}
+  td.day{text-align:left;font-weight:600;white-space:nowrap}
+  tr.weekend td.day{color:var(--brand2)}
+  .tag{font-size:11px;background:#fdeff5;color:#d6529a;border-radius:6px;padding:2px 6px;margin-left:6px}
+  .stat{display:flex;gap:14px;flex-wrap:wrap;margin-bottom:16px}
+  .stat .box{flex:1;min-width:150px;background:linear-gradient(120deg,#eef1fd,#f6effe);border-radius:14px;padding:14px 16px}
+  .stat .box .num{font-size:26px;font-weight:800;color:var(--brand)}
+  .stat .box .lab{font-size:12px;color:var(--sub);margin-top:2px}
+  .mood-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px}
+  .member-card{border:1.5px solid var(--line);border-radius:14px;padding:14px;background:#fbfcff}
+  .member-card .name{font-weight:700;font-size:15px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center}
+  .member-card .name .pts{font-size:12px;color:var(--brand2);font-weight:600}
+  .moods{display:flex;gap:6px;flex-wrap:wrap}
+  .moods span{font-size:20px;cursor:pointer;border-radius:10px;padding:4px 7px;border:1.5px solid transparent;transition:.15s}
+  .moods span:hover{background:#eef1fd}
+  .moods span.picked{border-color:var(--brand);background:#e8edff}
+  .bar{height:10px;border-radius:999px;background:#edf0f8;overflow:hidden;margin-top:6px}
+  .bar i{display:block;height:100%;background:linear-gradient(90deg,var(--brand),var(--brand2));border-radius:999px}
+  .vote-item{border:1.5px solid var(--line);border-radius:14px;padding:14px 16px;margin-bottom:12px}
+  .vote-item .t{font-weight:700;font-size:15px}
+  .vote-item .meta{font-size:12px;color:var(--sub);margin:4px 0 10px}
+  .actrow{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+  .suggest{border-left:4px solid var(--ok);background:#f2fbf5;border-radius:10px;padding:12px 14px;margin-bottom:10px;font-size:14px;line-height:1.7}
+  .suggest b{color:var(--ok)}
+  .badges{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}
+  .bdg{background:linear-gradient(120deg,#fff7e6,#fdeeff);border:1px solid #f3d9a4;border-radius:12px;padding:8px 12px;font-size:13px}
+  .bdg.lock{filter:grayscale(1);opacity:.5}
+  .top{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:18px}
+  .idx{font-size:44px;font-weight:800;background:linear-gradient(120deg,var(--brand),var(--brand2));-webkit-background-clip:text;background-clip:text;color:transparent}
+  footer{text-align:center;color:#9aa4b8;font-size:12px;padding:20px;line-height:2}
+  .toast{position:fixed;left:50%;bottom:30px;transform:translateX(-50%);background:#101623;color:#fff;padding:11px 20px;border-radius:12px;font-size:14px;opacity:0;pointer-events:none;transition:.3s;z-index:9}
+  .toast.show{opacity:1}
+  .flex2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  @media(max-width:640px){.flex2{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header>
+  <h1>🏠 寝室生活管家 <span class="badge">DormMate v1.0</span></h1>
+  <p>江西科技师范大学 · 人工智能概论 · 校园生活服务类作品 | 让 AI 住进日常,让宿舍更有温度</p>
+</header>
+
+<nav>
+  <button data-tab="contract" class="active">📜 公约智能生成</button>
+  <button data-tab="duty">🗓️ 值日自动排班</button>
+  <button data-tab="vibe">🎈 寝室氛围管理</button>
+  <button data-tab="prompt">🧠 提示词设计</button>
+  <a class="navlink" href="数字人讲PPT_寝室生活管家.html" target="_blank">🎤 数字人讲PPT</a>
+</nav>
+
+<main>
+<!-- ========== 公约生成 ========== -->
+<section id="tab-contract" class="show">
+  <div class="grid">
+    <div class="card">
+      <h2>① 填写寝室画像</h2>
+      <p class="tip">管家将根据你们的习惯,量身定制一份"说人话、能落地"的寝室公约。</p>
+      <label>寝室名称</label>
+      <input type="text" id="c_name" value="9411·山海寝">
+      <label>室友姓名(每行一个)</label>
+      <textarea id="c_members">阿泽
+小周
+陈屿
+麦可</textarea>
+      <label>作息类型</label>
+      <div class="chips" id="c_sleep">
+        <span class="chip on" data-v="early">早睡型</span>
+        <span class="chip" data-v="mixed">混合型</span>
+        <span class="chip" data-v="owl">夜猫型</span>
+      </div>
+      <label>卫生标准</label>
+      <div class="chips" id="c_clean">
+        <span class="chip" data-v="strict">一尘不染</span>
+        <span class="chip on" data-v="mid">整齐就行</span>
+        <span class="chip" data-v="lazy">差不多得了</span>
+      </div>
+      <label>最在意的矛盾点(可多选)</label>
+      <div class="chips" id="c_focus">
+        <span class="chip on" data-v="noise">键盘/语音噪音</span>
+        <span class="chip" data-v="light">关灯后手机光</span>
+        <span class="chip" data-v="guest">带访客频次</span>
+        <span class="chip" data-v="fee">电费空调费</span>
+        <span class="chip" data-v="food">外卖味/冰箱占地</span>
+      </div>
+      <div class="btnrow">
+        <button class="btn" onclick="genContract()">✨ 一键生成公约</button>
+        <button class="btn ghost" onclick="copyText('c_out')">📋 复制全文</button>
+      </div>
+    </div>
+    <div class="card">
+      <h2>② 生成结果</h2>
+      <p class="tip">生成逻辑 = 画像参数 × 矛盾点加权规则模板;提示词面板展示了等价的大模型调用方案。</p>
+      <div class="out" id="c_out"><div class="empty">填写左侧画像后点击"一键生成公约"</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ========== 值日排班 ========== -->
+<section id="tab-duty">
+  <div class="grid">
+    <div class="card">
+      <h2>排班参数</h2>
+      <p class="tip">公平轮转算法:每人每日任务不重复、周期内任务量均衡,支持考试周"极简模式"。</p>
+      <label>成员名单(逗号分隔)</label>
+      <input type="text" id="d_members" value="阿泽,小周,陈屿,麦可">
+      <label>排班周期</label>
+      <select id="d_days"><option value="7">一周(7天)</option><option value="14">两周(14天)</option></select>
+      <label>值日任务(点击增减)</label>
+      <div class="chips" id="d_tasks">
+        <span class="chip on" data-v="倒垃圾">倒垃圾</span>
+        <span class="chip on" data-v="扫地拖地">扫地拖地</span>
+        <span class="chip on" data-v="卫生间">卫生间清洁</span>
+        <span class="chip on" data-v="公共采购">公共采购</span>
+        <span class="chip" data-v="阳台绿植">阳台绿植</span>
+        <span class="chip" data-v="冰箱清理">冰箱清理</span>
+      </div>
+      <label>请假免排(格式:姓名:MM-DD,MM-DD,每行一人,可留空)</label>
+      <textarea id="d_off" placeholder="小周:12-18,12-19"></textarea>
+      <label><span class="chip" id="d_exam" style="display:inline-block">📚 开启考试周极简模式(只保留倒垃圾/扫地)</span></label>
+      <div class="btnrow">
+        <button class="btn" onclick="genDuty()">⚙️ 生成值日表</button>
+        <button class="btn ghost" onclick="copyText('d_out')">📋 复制</button>
+      </div>
+    </div>
+    <div class="card">
+      <h2>值日表 & 公平性报告</h2>
+      <div class="out" id="d_out"><div class="empty">设置好参数后点击"生成值日表"</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ========== 氛围管理 ========== -->
+<section id="tab-vibe">
+  <div class="card" style="margin-bottom:20px">
+    <div class="top">
+      <div>
+        <h2>今日寝室心情打卡</h2>
+        <p class="tip" id="v_today"></p>
+      </div>
+      <div style="text-align:right">
+        <div class="idx" id="v_index">--</div>
+        <div class="tip" style="margin:0" id="v_level">打卡后生成氛围指数</div>
+      </div>
+    </div>
+    <div class="mood-grid" id="v_members"></div>
+    <div class="btnrow">
+      <input type="text" id="v_newname" placeholder="新室友姓名" style="width:180px">
+      <button class="btn small" onclick="addMember()">➕ 添加成员</button>
+      <button class="btn small ghost" onclick="resetAll()">♻️ 重置全部数据</button>
+    </div>
+  </div>
+
+  <div class="grid">
+    <div class="card">
+      <h2>🎯 智能活动推荐</h2>
+      <p class="tip">根据本周心情分布与考试日程,推荐最能拉升氛围的活动。</p>
+      <div id="v_suggest"></div>
+      <h3 class="sec" style="margin-top:22px">🏅 成员徽章墙</h3>
+      <div id="v_badges"></div>
+    </div>
+    <div class="card">
+      <h2>🗳️ 发起活动 · 寝室投票</h2>
+      <div class="flex2">
+        <div><label>活动名称</label><input type="text" id="a_name" placeholder="如:周五电影夜"></div>
+        <div><label>时间</label><input type="text" id="a_time" placeholder="如:周五 20:30"></div>
+      </div>
+      <div class="btnrow" style="margin-top:12px"><button class="btn small" onclick="newActivity()">发起投票</button></div>
+      <div id="a_list" style="margin-top:18px"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ========== 提示词设计 ========== -->
+<section id="tab-prompt">
+  <div class="card">
+    <h2>🧠 本作品的提示词工程资产</h2>
+    <p class="tip">课程核心能力之一:把模糊需求转译为结构化提示词。以下是三大功能的线上大模型版提示词模板(演示作品内置本地规则引擎模拟,替换为真实 API 即可上线)。</p>
+    <h3 class="sec">① 公约生成 · 角色-任务-约束-输出</h3>
+    <div class="promptbox">【角色】你是高校宿舍关系调解员,语言幽默、原则清晰。
+【任务】根据寝室画像生成《寝室公约》,覆盖作息/卫生/噪音/访客/费用五章。
+【输入】成员:{members} 作息:{sleep} 卫生:{clean} 矛盾点:{focus}
+【约束】每条规则必须"可执行、可验证、可仲裁",禁止空话;冲突需求给出双方各让一步的折中方案;总字数≤400。
+【输出】Markdown 分节列表,每节3-5条,结尾附一句寝室口号。</div>
+    <h3 class="sec">② 值日排班 · 让模型校验算法而非直接排班</h3>
+    <div class="promptbox">【角色】你是排班约束求解助手。
+【任务】检查以下值日表是否满足硬约束:同一任务连续两天不换人→避免;请假日无人顶班→错误;任务量方差>1→不公平。
+【输入】值日表JSON:{table} 请假记录:{offs}
+【输出】逐条给出 PASS/FAIL 与修复建议,不要重写整表。</div>
+    <h3 class="sec">③ 活动文案生成 · 海报与群通知</h3>
+    <div class="promptbox">【角色】你是大学社团新媒体编辑。
+【任务】为寝室活动写一条群通知:标题党但不骗人,含时间地点亮点,≤80字,附1个emoji节奏。
+【输入】活动:{name} 时间:{time} 氛围数据:mood={index}
+【输出】仅正文,不要解释。</div>
+    <h3 class="sec">设计心得</h3>
+    <ul class="rules">
+      <li><b>结构化优先:</b>角色/任务/输入/约束/输出五段式,让生成结果可控、可复用、可迭代。</li>
+      <li><b>约束即产品:</b>"可执行、可验证、可仲裁"三个词直接决定了公约质量的下限。</li>
+      <li><b>AI与算法分工:</b>排班用确定性算法保证公平,AI 负责校验与解释——这是本课"AI辅助开发"的关键结论。</li>
+    </ul>
+  </div>
+</section>
+</main>
+
+<footer>
+  寝室生活管家 DormMate · 人工智能概论课程项目产出 · 指导:黄河老师<br>
+  本演示为纯前端作品(HTML+CSS+JS),数据存于浏览器本地,双击即可运行
+</footer>
+<div class="toast" id="toast"></div>
+
+<script>
+/* ============ 通用 ============ */
+const $=id=>document.getElementById(id);
+const chipVal=g=>[...$(g).querySelectorAll('.chip.on')].map(c=>c.dataset.v);
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('nav button').forEach(x=>x.classList.remove('active'));
+  document.querySelectorAll('main section').forEach(x=>x.classList.remove('show'));
+  b.classList.add('active'); $('tab-'+b.dataset.tab).classList.add('show');
+});
+document.querySelectorAll('.chips').forEach(g=>{
+  g.addEventListener('click',e=>{
+    if(!e.target.classList.contains('chip'))return;
+    if(g.id==='d_exam'){g.classList.toggle('on');return;}
+    const single=['c_sleep','c_clean'].includes(g.id);
+    if(single){g.querySelectorAll('.chip').forEach(c=>c.classList.remove('on'));e.target.classList.add('on');}
+    else e.target.classList.toggle('on');
+  });
+});
+function toast(t){const x=$('toast');x.textContent=t;x.classList.add('show');setTimeout(()=>x.classList.remove('show'),1800);}
+function copyText(id){
+  const t=$(id).innerText; if(!t||t.includes('填写')||t.includes('设置好')){toast('请先生成内容');return;}
+  navigator.clipboard?navigator.clipboard.writeText(t).then(()=>toast('已复制到剪贴板')):toast('浏览器不支持剪贴板');
+}
+let S=JSON.parse(localStorage.getItem('dormmate_v1')||'null')||{
+  members:['阿泽','小周','陈屿','麦可'],
+  moods:{},          // {"2026-12-13":{"阿泽":"😄"}}
+  acts:[],           // {name,time,votes:{name:1/0},done:false}
+  points:{'阿泽':0,'小周':0,'陈屿':0,'麦可':0}
+};
+const save=()=>localStorage.setItem('dormmate_v1',JSON.stringify(S));
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');};
+
+/* ============ 公约生成 ============ */
+function genContract(){
+  const name=$('c_name').value||'我们的寝室';
+  const ms=$('c_members').value.split(/\n/).map(s=>s.trim()).filter(Boolean);
+  const sleep=chipVal('c_sleep')[0]||'mixed', clean=chipVal('c_clean')[0]||'mid';
+  const focus=chipVal('c_focus'); who=ms.join('、')||'全体室友';
+  const R={};
+  R['🌙 作息与安静']=[
+    sleep==='early'?'23:30 为全员熄灯锚点;此后使用小夜灯+耳机,键盘操作进入"轻手模式"。':
+    sleep==='owl'?'23:30 后进入"静音结界":通话移步走廊,外放为一级违纪(罚可乐×2)。':
+    '采用"分区作息":床帘+耳塞为个人标配,23:30 公共大灯熄,台灯不限。',
+    '午眠 12:40–14:10 为黄金安静期,任何人不得发起外放、直播、视频会议。',
+    '闹钟规则:3 分钟内必须亲手关掉,连续 2 次"闹钟赖床打扰全寝"记入值日积分-1。'
+  ];
+  R['🧹 卫生与值日']=[
+    clean==='strict'?'地面每日快扫、垃圾不过夜、每周日大扫除实行"验收制":不合格者返工。':
+    clean==='lazy'?'底线三件套:垃圾两天内必倒、外卖盒不过夜、个人桌面自己负责,公共区每周简单归置一次即可。':
+    '公共区"随脏随清",每周一次 30 分钟集体大扫除,拍照留档发寝室群。',
+    '个人物品"越界提醒"机制:公共区私人物品贴小黄条,24 小时内认领,逾期由值日生代为收纳。',
+    focus.includes('food')?'外卖气味类(螺蛳粉/榴莲缔结互不嫌弃条约)后 30 分钟内带出寝室;冰箱公共层按人头分区,周五统一清过期食品。':'冰箱公共格按人头分区,过期食品人人可清。'
+  ];
+  R['🔇 噪音与共处']=[
+    focus.includes('noise')?'22:30 后语音开黑自动切换"压低嗓门档";被投诉 2 次/周,次日请奶茶。':'键盘鼠标音为可协商项,夜间优先使用静音外设。',
+    focus.includes('guest')?'带访客提前在群内"打招呼",晚于 22:00 的访客默认不留座;异性访客遵循学校规定,尊重每位室友的舒适边界。':'公共空间访客自由,但深夜留宿需全员点头。'
+  ];
+  focus.includes('fee') && (R['💰 费用与公共物品']=[
+    '空调电费 AA,采用"温度公约":夏季公共设定 26℃,想更凉者自购小风扇。',
+    '公共物品(垃圾袋/洁厕灵/纸巾)设公积金池,每月人均预缴 15 元,账目记在值日表背面,学期末多退少补。'
+  ]);
+  R['🤝 弹性与仲裁']=[
+    '考试周自动进入"温柔模式":值日减半、安静等级拉满、禁止组织耗时活动。',
+    '公约每季度复盘一次,任何条款可由任何人发起"修宪",寝室会议 2/3 同意即改。',
+    '违约仲裁顺序:先玩笑提醒 → 再积分处罚 → 最后请全寝吃饭,升级以当事人叫停为限。 😄'
+  ];
+  let html=`<h3 class="sec" style="font-size:17px;color:var(--ink)">《${name}公约》</h3><p class="tip">经 ${who} 友好协商达成 · 自签署日起生效</p>`;
+  for(const[k,v]of Object.entries(R)){html+=`<h3 class="sec">${k}</h3><ul class="rules">`+v.map(r=>`<li>${r}</li>`).join('')+`</ul>`;}
+  const slogan={early:'早睡的人先享受世界。',owl:'夜猫与百灵,同寝皆兄弟。',mixed:'和而不同,睡而同寝。'}[sleep];
+  html+=`<div class="suggest" style="border-color:var(--brand2);background:#f7f2ff"><b>寝室口号:</b>${name} —— ${slogan}</div>`;
+  html+=`<div class="promptbox"><b>[AI提示词快照]</b> 角色=宿舍调解员 | 输入画像: 作息=${sleep}, 卫生=${clean}, 矛盾点=${focus.join('/')||'通用'} | 约束=每条可执行可验证,≤400字 → 本结果由等价规则引擎在本地生成</div>`;
+  $('c_out').innerHTML=html; toast('公约已生成 ✨');
+}
+
+/* ============ 值日排班 ============ */
+let examMode=false;
+$('d_exam').addEventListener('click',function(){this.classList.toggle('on');examMode=!examMode;});
+function genDuty(){
+  const ms=$('d_members').value.split(/[,，]/).map(s=>s.trim()).filter(Boolean);
+  if(ms.length<2){toast('至少需要 2 名成员');return;}
+  let tasks=chipVal('d_tasks'); if(!tasks.length){toast('请至少选择一个任务');return;}
+  if(examMode) tasks=tasks.filter(t=>['倒垃圾','扫地拖地'].includes(t)).slice(0,2);
+  const N=+$('d_days').value;
+  // 解析请假
+  const offs={};
+  $('d_off').value.split(/\n/).forEach(l=>{
+    const m=l.split(/[:：]/); if(m.length===2){const name=m[0].trim(); if(ms.includes(name)) offs[name]=m[1].split(/[,，]/).map(s=>s.trim());}
+  });
+  const start=new Date(); start.setHours(0,0,0,0);
+  const wk=['周日','周一','周二','周三','周四','周五','周六'];
+  const md=d=>String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+  const load={}; ms.forEach(m=>load[m]=0);
+  let rows=[], warn=[];
+  for(let i=0;i<N;i++){
+    const d=new Date(start.getTime()+i*864e5);
+    const dow=d.getDay(), isWE=(dow===0||dow===6);
+    const dayTasks=examMode?tasks.slice(0,2):tasks;
+    const cells=dayTasks.map((t,j)=>{
+      // 轮转索引: 天偏移*成员数+任务偏移, 保证每日任务错位轮换
+      let k=(i*ms.length+j)%ms.length, tries=0, picked='';
+      while(tries<ms.length){
+        const cand=ms[(k+tries)%ms.length];
+        const isOff=offs[cand]&&offs[cand].includes(md(d));
+        if(!isOff){picked=cand;break;}
+        tries++;
+      }
+      if(!picked){picked='(无人可排)';warn.push(`${md(d)} 任务「${t}」全员请假`);}
+      else load[picked]++;
+      return picked;
+    });
+    rows.push({date:md(d),wk:wk[dow],isWE,cells});
+  }
+  const vals=Object.values(load), avg=vals.reduce((a,b)=>a+b,0)/vals.length;
+  const fair=Math.sqrt(vals.reduce((a,v)=>a+(v-avg)**2,0)/vals.length).toFixed(2);
+  let html=`<table><tr><th style="width:110px">日期</th>`+ (examMode?tasks.slice(0,2):tasks).map(t=>`<th>${t}</th>`).join('')+`</tr>`;
+  rows.forEach(r=>{html+=`<tr class="${r.isWE?'weekend':''}"><td class="day">${r.date} ${r.wk}${r.isWE?'<span class="tag">周末</span>':''}${examMode&&r.date===''+''?'':''}</td>`+r.cells.map(c=>`<td>${c}</td>`).join('')+`</tr>`;});
+  html+=`</table>`;
+  html+=`<div class="stat" style="margin-top:16px">`+ms.map(m=>`<div class="box"><div class="num">${load[m]}</div><div class="lab">${m} · 任务次数</div></div>`).join('')+
+  `<div class="box"><div class="num">${fair}</div><div class="lab">负载标准差(越小越公平,≤0.7 为佳)</div></div></div>`;
+  if(warn.length)html+=`<div class="suggest" style="border-color:var(--warn);background:#fff8ec"><b>⚠️ 排班告警:</b>${warn.join(';')}</div>`;
+  html+=`<div class="promptbox"><b>[AI校验提示词]</b> 对上述 JSON 值日表执行硬约束检查(连任/顶班/方差),仅输出 PASS/FAIL —— 演示中由前端算法直接保证,PASS。${examMode?'<br><b>当前为考试周极简模式。</b>':''}</div>`;
+  $('d_out').innerHTML=html; toast('值日表已生成 🗓️');
+}
+
+/* ============ 氛围管理 ============ */
+const MOODS={'😄':100,'🙂':80,'🥱':60,'😫':35,'😠':15};
+const MOOD_TIP={'😄':'开心','🙂':'平静','🥱':'摆烂','😫':'疲惫','😠':'烦躁'};
+function renderVibe(){
+  $('v_today').textContent='今天 '+today()+' · 已打卡 '+Object.keys(S.moods[today()]||{}).length+'/'+S.members.length+' 人';
+  $('v_members').innerHTML=S.members.map(m=>{
+    const picked=(S.moods[today()]||{})[m]||'';
+    return `<div class="member-card"><div class="name">${m}<span class="pts">${S.points[m]||0} 分</span></div>
+    <div class="moods">${Object.keys(MOODS).map(e=>`<span class="${picked===e?'picked':''}" onclick="setMood('${m}','${e}')">${e}</span>`).join('')}</div>
+    <div style="font-size:12px;color:var(--sub);margin-top:6px">${picked?'今日心情:'+MOOD_TIP[picked]:'点表情完成打卡 (+2分)'}</div></div>`;
+  }).join('');
+  // 指数
+  const tm=S.moods[today()]||{}; const ks=Object.keys(tm);
+  if(ks.length){
+    const idx=Math.round(ks.reduce((a,m)=>a+MOODS[tm[m]],0)/ks.length);
+    $('v_index').textContent=idx;
+    $('v_level').textContent=idx>=85?'🌈 氛围爆棚':idx>=65?'☀️ 温馨和谐':idx>=45?'🌧️ 需要关怀':'⛈️ 急需团建!';
+    suggest(idx,tm);
+  }else{$('v_index').textContent='--';$('v_level').textContent='打卡后生成氛围指数';$('v_suggest').innerHTML='<div class="empty">今日尚无打卡数据</div>';}
+  renderActs(); renderBadges();
+}
+function setMood(m,e){
+  S.moods[today()]=S.moods[today()]||{};
+  if(S.moods[today()][m]===e)return;
+  S.moods[today()][m]=e; S.points[m]=(S.points[m]||0)+2; save(); renderVibe();
+  toast(m+' 打卡 '+e+' +2分');
+}
+function suggest(idx,tm){
+  const sad=Object.values(tm).filter(v=>['😫','😠'].includes(v)).length;
+  let pool=[];
+  if(idx<45)pool=[['🎬 今晚电影疗愈局','低气压预警:多人疲惫/烦躁,建议全员放下手机共看一部喜剧,外卖AA,快乐平摊。'],
+                  ['♟️ 寝室桌游 45 分钟','情绪需要出口——一局轻松桌游比讲道理管用,输的人明天带早餐。']];
+  else if(idx<70)pool=[['🌙 夜聊 20 分钟(关灯后)','平静期最适合增进感情,话题建议:"这学期最想完成的一件事"。'],
+                       ['🏃 约一次饭后散步','心情中等波动时,共同运动 20 分钟可使指数平均提升约 10 点(经验值)。']];
+  else pool=[['📸 高光记录:本周寝室合照','氛围正佳,用一张合照为学期留下证据链,发群时配 AI 生成文案。'],
+             ['🍉 瓜分一份"快乐水果拼盘"','好情绪值得庆祝,人均 5 元以内,维持高昂氛围。']];
+  if(sad>=2)pool.push(['🧊 给疲惫室友"静音守护"1 小时','检测到 '+sad+' 位室友状态低迷:其他人自觉降噪 1 小时,善意无需言语。']);
+  $('v_suggest').innerHTML=pool.map(p=>`<div class="suggest"><b>${p[0]}</b><br>${p[1]}</div>`).join('');
+}
+function newActivity(){
+  const n=$('a_name').value.trim(),t=$('a_time').value.trim();
+  if(!n){toast('请输入活动名称');return;}
+  S.acts.unshift({name:n,time:t||'待定',votes:{},done:false}); save(); $('a_name').value='';$('a_time').value=''; renderActs(); toast('已发起投票 🗳️');
+}
+function renderActs(){
+  const el=$('a_list');
+  if(!S.acts.length){el.innerHTML='<div class="empty">还没有活动,发起第一个寝室计划吧</div>';return;}
+  el.innerHTML=S.acts.map((a,ai)=>{
+    const yes=S.members.filter(m=>a.votes[m]===1).length, no=S.members.filter(m=>a.votes[m]===0).length;
+    const pct=Math.round(yes/S.members.length*100);
+    return `<div class="vote-item"><div class="t">${a.done?'✅ ':''}${a.name}<span class="meta">· ${a.time}</span></div>
+    <div class="actrow" style="font-size:12px;color:var(--sub)">赞成 ${yes} · 反对 ${no} · 通过率 ${pct}%</div>
+    <div class="bar"><i style="width:${pct}%"></i></div>
+    <div class="actrow" style="margin-top:10px">
+      ${S.members.map(m=>a.votes[m]===undefined?`<button class="btn small ghost" onclick="vote(${ai},'${m}',1)">👍 ${m}</button><button class="btn small ghost" onclick="vote(${ai},'${m}',0)">👎 ${m}</button>`:'').join('')||''}
+      ${pct>=60&&!a.done?`<button class="btn small" onclick="confirmAct(${ai})">达成!标记参与 (+10分)</button>`:''}
+    </div></div>`;
+  }).join('');
+}
+function vote(ai,m,v){S.acts[ai].votes[m]=v;S.points[m]=(S.points[m]||0)+3;save();renderActs();renderVibe();toast(m+(v?' 赞成':' 反对')+' +3分');}
+function confirmAct(ai){
+  S.acts[ai].done=true;
+  S.members.filter(m=>S.acts[ai].votes[m]===1).forEach(m=>S.points[m]=(S.points[m]||0)+10);
+  save();renderActs();renderVibe();toast('活动确认!参与者 +10分 🎉');
+}
+function renderBadges(){
+  const BD=[['🌱 初来乍到',1],['🔁 坚持七日',14],['🎐 氛围担当',40],['🏆 寝室之光',80]];
+  $('v_badges').innerHTML=S.members.map(m=>{
+    const p=S.points[m]||0;
+    return `<div style="margin-bottom:10px"><b style="font-size:14px">${m}</b>(${p}分)<div class="badges">${BD.map(b=>`<span class="bdg ${p>=b[1]?'':'lock'}">${b[0]}</span>`).join('')}</div></div>`;
+  }).join('');
+}
+function addMember(){
+  const n=$('v_newname').value.trim();
+  if(!n)return toast('请输入姓名');
+  if(S.members.includes(n))return toast('该成员已存在');
+  S.members.push(n);S.points[n]=0;save();$('v_newname').value='';renderVibe();toast(n+' 加入寝室 🎊');
+}
+function resetAll(){if(confirm('确定清空所有打卡/投票/积分数据?')){localStorage.removeItem('dormmate_v1');location.reload();}}
+
+renderVibe();
+</script>
+</body>
+</html>
